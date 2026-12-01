@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carte Roblox - Google Wallet</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; background: #0f172a; color: #f8fafc; }
+    .box { background: #1e293b; padding: 20px; border-radius: 12px; }
+    input, button { width: 100%; padding: 10px 12px; margin-top: 10px; border-radius: 8px; border: 0; font-size: 1rem; box-sizing: border-box; }
+    button { background: #2563eb; color: white; cursor: pointer; font-weight: 600; }
+    .preview { margin-top: 20px; display: none; text-align: center; }
+    .preview img { width: 120px; height: 120px; border-radius: 12px; object-fit: cover; }
+    .wallet-link { display: inline-block; margin-top: 14px; padding: 10px 16px; background: #16a34a; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Carte Roblox Wallet</h1>
+    <form id="form">
+      <input id="username" type="text" placeholder="Pseudo Roblox (ex: joueur729)" required />
+      <button type="submit">Générer la carte</button>
+    </form>
+    <p id="status"></p>
+    <div id="preview" class="preview">
+      <img id="avatar" alt="Avatar" />
+      <h2 id="display"></h2>
+      <p id="handle"></p>
+      <a id="walletBtn" class="wallet-link" target="_blank" rel="noopener">Ajouter à Google Wallet</a>
+    </div>
+  </div>
+  <script>
+    const API_BASE = "https://TON-SERVICE-RENDER.onrender.com";
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pseudo = document.getElementById("username").value.trim();
+      const status = document.getElementById("status");
+      const preview = document.getElementById("preview");
+      status.textContent = "Chargement...";
+      preview.style.display = "none";
+      try {
+        const res = await fetch(`${API_BASE}/api/roblox-carte?username=${encodeURIComponent(pseudo)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          status.textContent = data.error || "Erreur lors de la génération.";
+          return;
+        }
+        status.textContent = data.updated_existing ? "Carte existante mise à jour." : "Nouvelle carte prête.";
+        document.getElementById("display").textContent = data.player.display_name;
+        document.getElementById("handle").textContent = `@${data.player.name}`;
+        if (data.player.headshot_url) {
+          document.getElementById("avatar").src = data.player.headshot_url;
+        }
+        const btn = document.getElementById("walletBtn");
+        btn.href = data.save_to_wallet_url;
+        preview.style.display = "block";
+      } catch (err) {
+        status.textContent = "Impossible de contacter le serveur.";
+      }
+    });
+  </script>
+</body>
+</html>
